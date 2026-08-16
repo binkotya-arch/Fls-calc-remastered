@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLS Calculator | Gem & Stage Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Luckiest+Guy&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(160deg, #1a0f2e 0%, #3b1856 45%, #4a1440 100%);
+            --card-bg: #241736;
+            --card-border: #f4eeff;
+            --ink: #170d28;
+            --accent-glow: #ff8a3d;
+            --accent-cyan: #29c5ff;
+            --accent-pink: #ff5d81;
+            --accent-gold: #ffd700;
+            --accent-gem: #6bff9e;
+            --text-main: #f5f0ff;
+            --text-sub: #b3a3d9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Baloo 2', 'Comic Sans MS', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Playful floating cloud/blob shapes */
+        body::before {
+            content: '☁️ ✨ 🌟 ☁️ ✨';
+            position: fixed;
+            inset: 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            font-size: 2.2rem;
+            padding-top: 4vh;
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatBg 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatBg {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(18px); }
+        }
+
+        /* --- Live Ticker Marquee --- */
+        .marquee-container {
+            width: 100%;
+            background: var(--accent-gold);
+            border-bottom: 4px solid var(--card-border);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            z-index: 10;
+            padding: 10px 0;
+        }
+
+        .marquee-container::before {
+            content: '📣';
+            position: absolute;
+            left: 14px; top: 0; bottom: 0;
+            display: flex;
+            align-items: center;
+            font-size: 1.2rem;
+            z-index: 2;
+            animation: wiggle 1.5s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-8deg); }
+            50% { transform: rotate(8deg); }
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 22s linear infinite;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--ink);
+            padding-left: 60px;
+        }
+
+        .marquee-content span {
+            margin: 0 25px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .bg-glow {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.25) 0%, transparent 70%);
+            filter: blur(60px);
+            z-index: 0;
+            pointer-events: none;
+            animation: floatGlow 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatGlow {
+            0% { transform: translateX(-50%) scale(1); opacity: 0.7; }
+            100% { transform: translateX(-50%) scale(1.15); opacity: 1; }
+        }
+
+        /* --- Header & Tab Navigation --- */
+        header {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            margin: 28px 0 16px;
+        }
+
+        h1 {
+            font-family: 'Luckiest Guy', 'Baloo 2', cursive;
+            font-size: 3.1rem;
+            font-weight: 400;
+            color: var(--accent-gold);
+            -webkit-text-stroke: 3px var(--ink);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: inline-block;
+            text-shadow: 5px 5px 0 var(--accent-pink), 8px 8px 0 rgba(0,0,0,0.45);
+            animation: titleBounce 2.4s ease-in-out infinite;
+        }
+
+        @keyframes titleBounce {
+            0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+            50% { transform: translateY(-8px) rotate(1.5deg); }
+        }
+
+        .author-tag {
+            display: inline-block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-main);
+            background: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 50px;
+            padding: 4px 14px;
+            margin-top: 10px;
+            margin-bottom: 18px;
+            box-shadow: 3px 3px 0 rgba(0,0,0,0.4);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tab-btn {
+            background: var(--card-bg);
+            border: 3px solid var(--card-border);
+            border-radius: 50px;
+            padding: 10px 24px;
+            color: var(--text-main);
+            font-family: 'Baloo 2', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            transform: translate(-2px, -2px) rotate(-1deg);
+            box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+        }
+
+        .tab-btn.active {
+            background: var(--accent-cyan);
+            border-color: var(--card-border);
+            color: #fff;
+            transform: translate(-2px, -2px) scale(1.03);
+            box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+        }
+
+        /* --- Main Layout Wrapper --- */
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 20px;
+        }
+
+        .tab-content {
+            display: none;
+            gap: 24px;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .tab-content.active {
+            display: grid;
+        }
+
+        #strengthTab {
+            grid-template-columns: 380px 1fr;
+        }
+
+        #gemTab {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 960px) {
+            .tab-content, #strengthTab, #gemTab {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            select {
+                font-size: 0.78rem;
+                padding: 11px 10px;
+            }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border: 3px solid var(--card-border);
+            border-radius: 26px;
+            padding: 24px;
+            position: relative;
+            box-shadow: 7px 7px 0 rgba(0,0,0,0.55);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .panel:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 10px 10px 0 rgba(0,0,0,0.55);
+        }
+
+        .panel-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px dashed rgba(255,255,255,0.18);
+            padding-bottom: 10px;
+        }
+
+        .panel-title::before {
+            content: '⭐ ';
+            margin-right: 4px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 700;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 3px 3px 0 rgba(41, 197, 255, 0.4);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        input[readonly] {
+            background: rgba(0, 0, 0, 0.15);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-sub);
+            cursor: not-allowed;
+        }
+
+        input[readonly]:focus {
+            box-shadow: none;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        select option {
+            background: var(--card-bg);
+            color: var(--text-main);
+        }
+
+        /* --- Live Animated Result Cards --- */
+        .result-card {
+            background: linear-gradient(145deg, rgba(255, 138, 61, 0.2), rgba(47, 184, 255, 0.08));
+            border: 1px solid rgba(47, 184, 255, 0.35);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 14px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.03), transparent);
+            transform: rotate(30deg);
+            animation: cardShine 6s infinite linear;
+        }
+
+        @keyframes cardShine {
+            0% { transform: translateY(-100%) rotate(30deg); }
+            100% { transform: translateY(100%) rotate(30deg); }
+        }
+
+        .result-row {
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-title {
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 700;
+        }
+
+        .result-val {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 12px rgba(47, 184, 255, 0.5);
+            word-break: break-word;
+            margin-top: 2px;
+        }
+
+        .result-val.gem-glow {
+            color: var(--accent-gem);
+            text-shadow: 0 0 14px rgba(155, 93, 229, 0.6);
+        }
+
+        .result-subval {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--accent-gem);
+            word-break: break-word;
+            margin-top: 2px;
+        }
+
+        .badge {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 14px;
+            border-radius: 16px;
+            background: rgba(255, 77, 109, 0.2);
+            border: 1px solid rgba(255, 77, 109, 0.4);
+            color: var(--accent-pink);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            animation: pulseBadge 2s infinite ease-in-out;
+        }
+
+        .badge.rebirth-warning {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: rgba(255, 215, 0, 0.6);
+            color: #ffd700;
+        }
+
+        @keyframes pulseBadge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        /* --- Stage Grid --- */
+        .stage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+            max-height: 700px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .stage-grid::-webkit-scrollbar, .pet-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        .stage-grid::-webkit-scrollbar-track, .pet-grid::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 16px;
+        }
+        .stage-grid::-webkit-scrollbar-thumb, .pet-grid::-webkit-scrollbar-thumb {
+            background: rgba(255, 138, 61, 0.5);
+            border-radius: 16px;
+        }
+
+        .stage-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.16);
+            border-radius: 16px;
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stage-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(47, 184, 255, 0.45);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 25px rgba(47, 184, 255, 0.2);
+        }
+
+        .stage-card.active {
+            border-color: var(--accent-cyan);
+            background: linear-gradient(135deg, rgba(47, 184, 255, 0.18), rgba(255, 138, 61, 0.25));
+            box-shadow: 0 0 20px rgba(47, 184, 255, 0.35);
+        }
+
+        .stage-card.active::before {
+            content: 'SELECTED';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 0.55rem;
+            font-weight: 900;
+            background: var(--accent-cyan);
+            color: #000;
+            padding: 2px 6px;
+            border-radius: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        .card-num {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--accent-pink);
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .card-title {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-tag {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 5px 8px;
+            border-radius: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.14);
+            margin-bottom: 4px;
+        }
+
+        .card-tag:last-child {
+            margin-bottom: 0;
+        }
+
+        .card-tag-label {
+            font-size: 0.65rem;
+            color: var(--text-sub);
+            font-weight: 700;
+        }
+
+        .card-tag-val {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+        }
+
+        .rebirth-card-tag {
+            border-color: rgba(255, 215, 0, 0.25);
+            background: rgba(255, 215, 0, 0.08);
+        }
+
+        /* --- Dynamic Pet Slot Styling --- */
+        .pet-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 520px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .pet-card {
+            background: rgba(0, 0, 0, 0.35);
+            border: 2px solid rgba(255, 255, 255, 0.16);
+            border-radius: 16px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pet-slot-num {
+            font-size: 0.75rem;
+            font-weight: 900;
+            color: var(--accent-gem);
+            background: rgba(155, 93, 229, 0.15);
+            padding: 6px 12px;
+            border-radius: 16px;
+            border: 1px solid rgba(155, 93, 229, 0.3);
+            white-space: nowrap;
+        }
+
+        /* --- Floating Gnome & Spawn Controls --- */
+        .gnome-spawn-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1000;
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-glow));
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 18px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 0.82rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 77, 109, 0.4);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+        }
+
+        .gnome-spawn-btn:hover {
+            transform: scale(1.08) translateY(-2px);
+            box-shadow: 0 12px 30px rgba(255, 77, 109, 0.6);
+            border-color: var(--accent-cyan);
+        }
+
+        .gnome-wrapper {
+            position: fixed;
+            bottom: 20px;
+            right: 120px;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: auto;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.4s ease;
+        }
+
+        .gnome-wrapper.hidden {
+            transform: translateY(180px) scale(0.5);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ENHANCED SMOOTH RUNNING ANIMATION ACROSS SCREEN */
+        .gnome-wrapper.running {
+            animation: gnomeRunAround 3.2s infinite ease-in-out !important;
+        }
+
+        .gnome-wrapper.running .gnome-character {
+            animation: gnomeFastRunLegs 0.15s infinite alternate ease-in-out !important;
+        }
+
+        @keyframes gnomeRunAround {
+            0% { transform: translate(0, 0) scaleX(1) rotate(0deg); }
+            15% { transform: translate(-30vw, -20vh) scaleX(1) rotate(-8deg); }
+            25% { transform: translate(-30vw, -20vh) scaleX(-1) rotate(8deg); }
+            45% { transform: translate(-78vw, -60vh) scaleX(-1) rotate(-10deg); }
+            55% { transform: translate(-78vw, -60vh) scaleX(1) rotate(10deg); }
+            75% { transform: translate(-15vw, -70vh) scaleX(1) rotate(-8deg); }
+            85% { transform: translate(-15vw, -70vh) scaleX(-1) rotate(8deg); }
+            100% { transform: translate(0, 0) scaleX(1) rotate(0deg); }
+        }
+
+        @keyframes gnomeFastRunLegs {
+            0% { transform: translateY(0) rotate(-6deg) scaleY(0.95); }
+            100% { transform: translateY(-12px) rotate(6deg) scaleY(1.05); }
+        }
+
+        .gnome-chat-bubble {
+            position: absolute;
+            bottom: 110%;
+            background: rgba(255, 248, 236, 0.95);
+            border: 2px solid var(--accent-pink);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            white-space: nowrap;
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.4);
+            opacity: 0;
+            transform: translateY(10px) scale(0.9);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .gnome-chat-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 8px 8px 0;
+            border-style: solid;
+            border-color: var(--accent-pink) transparent;
+            display: block;
+            width: 0;
+        }
+
+        .gnome-chat-bubble.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            animation: bubblePulse 2s infinite ease-in-out;
+        }
+
+        @keyframes bubblePulse {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-3px) scale(1.02); }
+        }
+
+        .gnome-character {
+            width: 90px;
+            height: 120px;
+            cursor: pointer;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6));
+            animation: gnomeIdle 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes gnomeIdle {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-5px) rotate(2deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Live Ticker Marquee -->
+    <div class="marquee-container">
+        <div class="marquee-content">
+            <span>Originally made by Froex, edited by tj</span> 💎 
+            <span>Updated v1 version / GEM Calculator on maintenance</span> 💎 
+            <span>Originally made by Froex, edited by tj</span> 💎 
+            <span>Updated v1 version / GEM Calculator on maintenance</span>
+        </div>
+    </div>
+
+    <div class="bg-glow"></div>
+
+    <header>
+        <h1>FLS Calculator</h1>
+        <div class="author-tag">Originally made by ARRESE, edited by Tj1417</div>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('strengthTab')">
+                <span>⚡</span> Stage Calculator
+            </button>
+            <button class="tab-btn" onclick="switchTab('gemTab')">
+                <span>💎</span> Gem Calculator
+            </button>
+        </div>
+    </header>
+
+    <div class="wrapper">
+
+        <!-- ================= TAB 1: STAGE CALCULATOR ================= -->
+        <div class="tab-content active" id="strengthTab">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>Stage Stats</span>
+                    <span style="font-size: 0.7rem; color: var(--accent-cyan);">MODE: STAGE & REBIRTH</span>
+                </div>
+
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label for="gamepass">2x Gamepass</label>
+                        <select id="gamepass" onchange="calculateStrength()">
+                            <option value="2">Yes (2x)</option>
+                            <option value="1">No (1x)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="vip">VIP (+10%)</label>
+                        <select id="vip" onchange="calculateStrength()">
+                            <option value="1.1">Yes (1.1x)</option>
+                            <option value="1">No (1.0x)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="global">Global Boost</label>
+                        <input type="number" id="global" value="1" step="0.1" oninput="calculateStrength()">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="aura">Aura Boost</label>
+                        <input type="number" id="aura" value="1" step="0.01" oninput="calculateStrength()">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="achievements">Achievements</label>
+                        <input type="number" id="achievements" value="1" step="0.01" oninput="calculateStrength()">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="coinBoost">Coin Boost</label>
+                        <input type="number" id="coinBoost" value="1" step="0.5" oninput="calculateStrength()">
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label for="stageSelect">Target Stage</label>
+                        <select id="stageSelect" onchange="onStageDropdownChange()">
+                        </select>
+                    </div>
+
+                    <div class="input-group full-width" id="customPriceGroup" style="display: none;">
+                        <label for="stagePrice">Custom Stage Price</label>
+                        <input type="text" id="stagePrice" placeholder="e.g. 9.9 SxCe" oninput="calculateStrength()">
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label for="currentCoins">Current Coins</label>
+                        <input type="text" id="currentCoins" value="0" oninput="calculateStrength()">
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label for="strength">Current Strength</label>
+                        <input type="text" id="strength" value="0" oninput="calculateStrength()">
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-row">
+                        <div class="result-title">Total Selling Strength Required</div>
+                        <div class="result-val" id="totalStrengthForStage">0</div>
+                    </div>
+
+                    <hr style="border: 0; border-top: 1px dashed rgba(255,255,255,0.1); margin: 10px 0;">
+
+                    <div class="result-row">
+                        <div class="result-title">Additional Strength Needed (After Coins)</div>
+                        <div class="result-subval" id="strengthNeeded">0</div>
+                    </div>
+
+                    <div class="result-row" id="rebirthRequirementRow" style="display: none; margin-top: 10px;">
+                        <div class="result-title" style="color: #ffd700;">Rebirth Needed Before Staging Up</div>
+                        <div class="result-subval" id="rebirthNeededText" style="color: var(--accent-pink); font-size: 0.95rem;">-</div>
+                    </div>
+
+                    <div class="badge" id="totalMultiplier">Total Multiplier: 1x</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">
+                    <span>Stage Progress (1 – 84)</span>
+                    <span style="font-size: 0.72rem; color: var(--text-sub);">Click card to select</span>
+                </div>
+
+                <div class="stage-grid" id="stageGrid"></div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 2: GEM CALCULATOR ================= -->
+        <div class="tab-content" id="gemTab">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>Gem Modifiers</span>
+                    <span style="font-size: 0.7rem; color: var(--accent-gem); font-weight: 800;">MODE: GEM BOOST</span>
+                </div>
+
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label for="baseGems">Base Gems Per Tick</label>
+                        <input type="number" id="baseGems" value="80.5" readonly>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="gemGamepass">2x Gem Gamepass</label>
+                        <select id="gemGamepass" onchange="calculateGems()">
+                            <option value="2" selected>Yes (2x)</option>
+                            <option value="1">No (1x)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="gemBoostSelect">Gem Boost</label>
+                        <select id="gemBoostSelect" onchange="calculateGems()">
+                            <option value="1" selected>1x (Default)</option>
+                            <option value="2">2x Boost</option>
+                            <option value="3">3x Boost</option>
+                            <option value="4">4x Boost</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="globalGemBoost">Global Gem Boost</label>
+                        <input type="number" id="globalGemBoost" value="1.0" step="0.1" min="1" oninput="calculateGems()">
+                    </div>
+
+                    <!-- ZONE RANGE MULTIPLIER DROPDOWN WITH NEW SPECIFIC ZONES -->
+                    <div class="input-group full-width">
+                        <label for="zoneRangeSelect">Zone Range Multiplier</label>
+                        <select id="zoneRangeSelect" onchange="calculateGems()">
+                            <option value="1.0" selected>1x (Default)</option>
+                            <option value="1.15">Freeze Boss Zone - 1.15x</option>
+                            <option value="1.25">Mushroom Boss Zone - 1.25x</option>
+                            <option value="1.5">Crystal Boss Zone - 1.5x</option>
+                            <option value="1.75">Cyborg Boss Zone - 1.75x</option>
+                            <option value="2.0">Battle Bot Zone - 2x</option>
+                            <option value="2.25">Great Witch Zone - 2.25x</option>
+                            <option value="2.5">Glitch Boss Zone - 2.5x</option>
+                            <option value="2.75">Knight Zone - 2.75x</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="result-card" style="border-color: rgba(155, 93, 229, 0.35); background: linear-gradient(145deg, rgba(255, 248, 236, 0.8), rgba(155, 93, 229, 0.05)); margin-top: 24px;">
+                    <div class="result-row">
+                        <div class="result-title">Gems Per Tick (Every 5 Sec)</div>
+                        <div class="result-val gem-glow" id="gemsPerTick" style="font-size: 2rem; color: #9b5de5; font-weight: 900; margin-top: 4px;">200</div>
+                    </div>
+
+                    <hr style="border: 0; border-top: 1px dashed rgba(255,255,255,0.15); margin: 14px 0;">
+
+                    <div class="grid-2">
+                        <div class="result-row">
+                            <div class="result-title">Gems / Min</div>
+                            <div class="result-subval" style="color:#2fb8ff; font-size: 1.1rem; font-weight: 900;" id="gemsPerMin">2.40 K</div>
+                        </div>
+                        <div class="result-row">
+                            <div class="result-title">Gems / Hour</div>
+                            <div class="result-subval" style="color:#ffd700; font-size: 1.1rem; font-weight: 900;" id="gemsPerHour">144.00 K</div>
+                        </div>
+                    </div>
+
+                    <div class="badge" id="totalGemMultiplier" style="background: rgba(155, 93, 229, 0.15); border: 1px solid rgba(155, 93, 229, 0.4); color: var(--accent-cyan); margin-top: 14px; font-weight: 800; font-size: 0.82rem; padding: 6px 16px;">
+                        Total Gem Multiplier: 2.00x
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pet Slots Column -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>Pet stats (Slots 1 - 7)</span>
+                    <span style="font-size: 0.72rem; color: var(--accent-cyan); font-weight: 800;">EQUIPPED PETS</span>
+                </div>
+
+                <div class="pet-grid" id="petSlotsContainer">
+                    <!-- Generated via JS -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- UI Side Spawn Button for Gnome -->
+    <button class="gnome-spawn-btn" onclick="toggleGnome()">
+        <span>🧙‍♂️</span> Spawn Gnome
+    </button>
+
+    <!-- Animated Gnome Container -->
+    <div class="gnome-wrapper" id="gnomeContainer">
+        <div class="gnome-chat-bubble" id="gnomeChatBubble">
+            Dont mind me here you probably are crazy
+        </div>
+        
+        <!-- Realistic Garden Lawn Gnome Character SVG -->
+        <svg class="gnome-character" viewBox="0 0 100 130" onclick="triggerGnomeChat()">
+            <defs>
+                <linearGradient id="hatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#d90429" />
+                    <stop offset="60%" stop-color="#9a031e" />
+                    <stop offset="100%" stop-color="#5c0011" />
+                </linearGradient>
+                <linearGradient id="beardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="100%" stop-color="#d3d3d3" />
+                </linearGradient>
+                <linearGradient id="woodGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#8b5a2b"/>
+                    <stop offset="100%" stop-color="#4a2e12"/>
+                </linearGradient>
+            </defs>
+
+            <!-- Wooden Staff / Stick -->
+            <path d="M72 30 L80 120" stroke="url(#woodGrad)" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M70 28 Q75 22 78 30 T72 35 Z" fill="#6d4c41"/>
+
+            <!-- Tall Textured Pointy Hat -->
+            <path d="M50 3 C 48 20, 22 58, 20 62 C 22 66, 78 66, 80 62 C 78 58, 52 20, 50 3 Z" fill="url(#hatGrad)"/>
+            <path d="M20 62 Q50 70 80 62 Q50 56 20 62 Z" fill="#780016"/>
+            <!-- Hat creases / rumples -->
+            <path d="M42 22 Q52 26 48 30" stroke="#ff4d6d" stroke-width="1.5" fill="none" opacity="0.6"/>
+            <path d="M35 42 Q50 48 58 43" stroke="#ff4d6d" stroke-width="1.5" fill="none" opacity="0.6"/>
+
+            <!-- Face & Pointy Ears -->
+            <ellipse cx="50" cy="67" rx="17" ry="14" fill="#e0ac69"/>
+            <path d="M31 66 Q20 62 28 72 Z" fill="#d09a58"/> <!-- Left Ear -->
+            <path d="M69 66 Q80 62 72 72 Z" fill="#d09a58"/> <!-- Right Ear -->
+
+            <!-- Stoic/Grumpy Eyes & Eyebrows -->
+            <path d="M40 62 Q45 60 48 64" stroke="#4a3728" stroke-width="2" fill="none"/>
+            <path d="M60 62 Q55 60 52 64" stroke="#4a3728" stroke-width="2" fill="none"/>
+            <circle cx="44" cy="66" r="2" fill="#1b263b"/>
+            <circle cx="56" cy="66" r="2" fill="#1b263b"/>
+
+            <!-- Bulbous Nose -->
+            <ellipse cx="50" cy="70" rx="5.5" ry="4.5" fill="#c68b45"/>
+
+            <!-- Detailed White Beard -->
+            <path d="M30 68 Q15 95 48 112 Q81 95 70 68 Q58 86 50 86 Q42 86 30 68 Z" fill="url(#beardGrad)" stroke="#b0b0b0" stroke-width="1.2"/>
+            <!-- Beard textures -->
+            <path d="M38 78 Q48 100 46 108" stroke="#a0a0a0" stroke-width="1" fill="none"/>
+            <path d="M62 78 Q52 100 54 108" stroke="#a0a0a0" stroke-width="1" fill="none"/>
+            <path d="M50 86 Q50 98 50 110" stroke="#a0a0a0" stroke-width="1.2" fill="none"/>
+
+            <!-- Tunic / Body -->
+            <path d="M33 88 L28 116 L72 116 L67 88 Z" fill="#1d3557"/>
+
+            <!-- Belt -->
+            <rect x="28" y="100" width="44" height="6" fill="#111111"/>
+            <rect x="45" y="98" width="10" height="10" fill="#e9c46a" stroke="#b5838d"/>
+
+            <!-- Gnome Hands holding staff -->
+            <circle cx="73" cy="85" r="4" fill="#e0ac69"/>
+
+            <!-- Black Boots -->
+            <ellipse cx="36" cy="118" rx="8" ry="4" fill="#000000"/>
+            <ellipse cx="64" cy="118" rx="8" ry="4" fill="#000000"/>
+        </svg>
+    </div>
+
+    <script>
+        // --- GNOME DIALOGUE POOL ---
+        const GNOME_DIALOGUES = [
+            "looks like ur weak",
+            "having a nice day?",
+            "Dont mind me here you probably are crazy",
+            "You've been gnomed!",
+            "Need more strength, human?",
+            "I'm watching your stage progress...",
+            "Stop staring at my hat!",
+            "IDK was here!",
+            "Eclipse on top - Gnome"
+        ];
+
+        // --- GNOME ANIMATION, AUDIO & CHAT CONTROLLER ---
+        let gnomeVisible = true;
+        let chatTimeout = null;
+        let randomTimer = null;
+        let clickTimestamps = [];
+        let isGnomeRunning = false;
+
+        // Custom Web Audio Synthesizer for "WOO!" Sound Effect
+        function playWooSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const filter = ctx.createBiquadFilter();
+
+                osc.type = 'sine';
+                // Pitch glide characteristic of a human "WOO!" shout
+                osc.frequency.setValueAtTime(280, now);
+                osc.frequency.exponentialRampToValueAtTime(750, now + 0.16);
+                osc.frequency.exponentialRampToValueAtTime(450, now + 0.42);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(800, now);
+                filter.frequency.exponentialRampToValueAtTime(1500, now + 0.16);
+                filter.frequency.exponentialRampToValueAtTime(600, now + 0.42);
+
+                gain.gain.setValueAtTime(0.01, now);
+                gain.gain.linearRampToValueAtTime(0.35, now + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.45);
+            } catch(e) {
+                console.log("Audio playback not permitted or unavailable", e);
+            }
+        }
+
+        function toggleGnome() {
+            // Play "Woo" sound effect when clicking the spawn button
+            playWooSound();
+
+            const now = Date.now();
+            clickTimestamps.push(now);
+            clickTimestamps = clickTimestamps.filter(t => now - t < 2000);
+
+            if (clickTimestamps.length >= 5 && !isGnomeRunning) {
+                triggerGnomeRunAround();
+                return;
+            }
+
+            const gnome = document.getElementById('gnomeContainer');
+            gnomeVisible = !gnomeVisible;
+
+            if (gnomeVisible) {
+                gnome.classList.remove('hidden');
+                triggerGnomeChat();
+            } else {
+                gnome.classList.add('hidden');
+                hideGnomeChat();
+            }
+        }
+
+        function triggerGnomeRunAround() {
+            isGnomeRunning = true;
+            gnomeVisible = true;
+            const gnome = document.getElementById('gnomeContainer');
+            const bubble = document.getElementById('gnomeChatBubble');
+
+            gnome.classList.remove('hidden');
+            gnome.classList.add('running');
+
+            bubble.innerText = "WOAH CHILL OUT!! STOP SPAMMING ME!!";
+            bubble.classList.add('visible');
+
+            setTimeout(() => {
+                gnome.classList.remove('running');
+                isGnomeRunning = false;
+                triggerGnomeChat();
+            }, 3500);
+        }
+
+        function triggerGnomeChat() {
+            if (!gnomeVisible || isGnomeRunning) return;
+            const bubble = document.getElementById('gnomeChatBubble');
+            
+            const randomLine = GNOME_DIALOGUES[Math.floor(Math.random() * GNOME_DIALOGUES.length)];
+            bubble.innerText = randomLine;
+            bubble.classList.add('visible');
+
+            if (chatTimeout) clearTimeout(chatTimeout);
+
+            chatTimeout = setTimeout(() => {
+                hideGnomeChat();
+            }, 6000);
+        }
+
+        function hideGnomeChat() {
+            const bubble = document.getElementById('gnomeChatBubble');
+            bubble.classList.remove('visible');
+        }
+
+        function scheduleRandomGnomeChat() {
+            const randomDelay = Math.floor(Math.random() * (300000 - 60000 + 1)) + 60000;
+
+            randomTimer = setTimeout(() => {
+                if (gnomeVisible && !isGnomeRunning) {
+                    triggerGnomeChat();
+                }
+                scheduleRandomGnomeChat();
+            }, randomDelay);
+        }
+
+        // --- REBIRTH DATA ---
+        const REBIRTHS = [
+            { id: 0, name: "None", stageReq: 0, cost: "0", mult: 1.0 },
+            { id: 1, name: "Rebirth Of Spirit", stageReq: 38, cost: "118.999 SpTg", mult: 5.0 },
+            { id: 2, name: "Magical Rebirth", stageReq: 42, cost: "23.099 QaQag", mult: 20.0 },
+            { id: 3, name: "The Great Reincarnation", stageReq: 46, cost: "4.199 UQig", mult: 80.0 },
+            { id: 4, name: "The Power of the Ancient Galaxy", stageReq: 50, cost: "4.409 SpQig", mult: 240.0 },
+            { id: 5, name: "Strings Of The Universe", stageReq: 54, cost: "64.399 TSxg", mult: 960.0 },
+            { id: 6, name: "The Power Of The Dragon", stageReq: 58, cost: "9.099 NoSxg", mult: 5760.0 },
+            { id: 7, name: "Black And White Mystery", stageReq: 62, cost: "72.050 SxSpg", mult: 34560.0 },
+            { id: 8, name: "The Fallen Angel", stageReq: 66, cost: "848.399 TOcg", mult: 207360.0 },
+            { id: 9, name: "The Great Aspiration", stageReq: 70, cost: "6.225 UNog", mult: 1244160.0 },
+            { id: 10, name: "Continuation Of The Greatest Story", stageReq: 75, cost: "61.347 NoNog", mult: 7464960.0 }
+        ];
+
+        // --- STAGES DATA (1-84) ---
+        const STAGES = [
+            { id: 1, name: "Ice", price: "2.0M" },
+            { id: 2, name: "Fire", price: "150.0M" },
+            { id: 3, name: "Electricity", price: "5.0B" },
+            { id: 4, name: "Lava", price: "125.0B" },
+            { id: 5, name: "Light", price: "3.1T" },
+            { id: 6, name: "Darkness", price: "79.0T" },
+            { id: 7, name: "Toxic", price: "5.4Qa" },
+            { id: 8, name: "Blood", price: "210.0Qa" },
+            { id: 9, name: "Gold", price: "12.0Qi" },
+            { id: 10, name: "Lighting + Wind", price: "690.0Qi" },
+            { id: 11, name: "Galaxy", price: "140.0Sx" },
+            { id: 12, name: "Crystal Magic", price: "25.0Sp" },
+            { id: 13, name: "Lighting + Ice", price: "42.4Oc" },
+            { id: 14, name: "Bright Rainbow", price: "700.0No" },
+            { id: 15, name: "Bright Rainbow Forcefield", price: "87.4Dc" },
+            { id: 16, name: "Gold + Lighting", price: "27.7Ud" },
+            { id: 17, name: "Elements", price: "2.4Dd" },
+            { id: 18, name: "Blood + Darkness", price: "2.5Td" },
+            { id: 19, name: "Ying-Yang", price: "2.9Qad" },
+            { id: 20, name: "Flame's Stage", price: "3.1Qid" },
+            { id: 21, name: "Flame's Stage 2", price: "6.9Sxd" },
+            { id: 22, name: "Galaxy + Singularity", price: "1.6Spd" },
+            { id: 23, name: "Robot + Dark Rainbow", price: "999.9Spd" },
+            { id: 24, name: "Gold + Fire", price: "89.9Ocd" },
+            { id: 25, name: "Rainbow + Elektra", price: "59.9Nod" },
+            { id: 26, name: "Mega Fire", price: "11.9Vg" },
+            { id: 27, name: "Inferno + Magical Split", price: "15.4UVg" },
+            { id: 28, name: "Rainbow Lightmatter", price: "160.6DVg" },
+            { id: 29, name: "Lime Magic Split", price: "2.2QaVg" },
+            { id: 30, name: "Wireframe Crystal", price: "10.0QiVg" },
+            { id: 31, name: "Rainbow Darkmatter", price: "105SxVg" },
+            { id: 32, name: "Hyperion Magmatic Matter", price: "1.7OcVg" },
+            { id: 33, name: "Glitched Divine", price: "17.9NoVg" },
+            { id: 34, name: "Supreme Inferno Divine", price: "455.5Tg" },
+            { id: 35, name: "Layer DxD", price: "5.2DTg" },
+            { id: 36, name: "EMPEROR OF LIFTING SIMULATOR", price: "33.3TTg" },
+            { id: 37, name: "ONE OF END STAGE", price: "133.7QaTg" },
+            { id: 38, name: "BIGGEST AND FINNALY PLAYER", price: "1.7SxTg" },
+            { id: 39, name: "∞INSANE BIGGEST PLAYER∞", price: "169.9SpTg" },
+            { id: 40, name: "∞INSANE FINNALY BIGGEST STAGE∞", price: "7.8NoTg" },
+            { id: 41, name: "FANTASY COSMIC OWNER", price: "489.9Qag" },
+            { id: 42, name: "OverLord Of All Split", price: "78.9DQag" },
+            { id: 43, name: "Spirit Of All Split", price: "32.9QaQag" },
+            { id: 44, name: "Omegable Supreme HyperPhase", price: "4.4SxQag" },
+            { id: 45, name: "UnBuyable Phase", price: "729.9SpQag" },
+            { id: 46, name: "Demonic X Duality", price: "2.7NoQag" },
+            { id: 47, name: "Outerstellar Plasmatic Energy", price: "5.9UQig" },
+            { id: 48, name: "Forgotten", price: "92.9DQig" },
+            { id: 49, name: "The Upper Enforcer of CUPID", price: "199.9TQig" },
+            { id: 50, name: "The Angelical Redemption (Calm)", price: "3.7QiQig" },
+            { id: 51, name: "The Demonic Vengeance (Calm)", price: "6.2SpQig" },
+            { id: 52, name: "The Angelical Redemption (Rage)", price: "87.9OcQig" },
+            { id: 53, name: "The Demonic Vengeance (Rage)", price: "2.3Sxg" },
+            { id: 54, name: "The Time Is Nothing", price: "59.9USxg" },
+            { id: 55, name: "Witchcraft Party", price: "91.9TSxg" },
+            { id: 56, name: "Ghost Empowerment", price: "339.9QaSxg" },
+            { id: 57, name: "Pumpkin's wrath", price: "6.5SxSxg" },
+            { id: 58, name: "Hallow's Edge", price: "97.9SpSxg" },
+            { id: 59, name: "Christmassy takeover", price: "12.9NoSxg" },
+            { id: 60, name: "Frozen Death", price: "4.1USpg" },
+            { id: 61, name: "The Golden Judgment", price: "607.8DSpg" },
+            { id: 62, name: "The Entrance To Infinity", price: "42.3QaSpg" },
+            { id: 63, name: "The Realm of the Forbidden Cosmos", price: "102.9SxSpg" },
+            { id: 64, name: "The Enforcement The SACRED", price: "15.9OcSpg" },
+            { id: 65, name: "The Omnipotency of the MALEVOLENT", price: "2.1Ocg" },
+            { id: 66, name: "([¿------Voidance------?])", price: "929.9UOcg" },
+            { id: 67, name: "([ß!\"3%?$Existence'8)=3%&$])", price: "1.2QaOcg" },
+            { id: 68, name: "The Equinox Collapse", price: "759.3QiOcg" },
+            { id: 69, name: "The Illuminating Heaven", price: "2.5SpOcg" },
+            { id: 70, name: "The View of Infinity", price: "569.3OcOcg" },
+            { id: 71, name: "ETERNAL GLITCH GOD", price: "8.8UNog" },
+            { id: 72, name: "GR3AT OPPOS1TE MATT3R", price: "995.3DNog" },
+            { id: 73, name: "THE EVERYTHING STAGE", price: "36.9QaNog" },
+            { id: 74, name: "THE END OF EXISTANCE", price: "4.3SxNog" },
+            { id: 75, name: "Magma Fantasy", price: "794.3SpNog" },
+            { id: 76, name: "The Power Of Glamour", price: "87.6NoNog" },
+            { id: 77, name: "Ice Fantasy", price: "1.9UCe" },
+            { id: 78, name: "Digital Uncertainty", price: "494.3DCe" },
+            { id: 79, name: "Hypnotic Trance", price: "77.2QaCe" },
+            { id: 80, name: "To Be Continued...", price: "8.3SxCe" },
+            { id: 81, name: "Mechanical Symphony", price: "175.1SpCe" },
+            { id: 82, name: "Embodiment Of The Universe", price: "67.9NoCe" },
+            { id: 83, name: "The Splender of Lights", price: "9.1UDcCe" },
+            { id: 84, name: "To Be Continued", price: "9.9TDcCe" }
+        ];
+
+        // --- PET PRESETS FOR SLOTS ---
+        const PET_PRESETS = [
+            { name: "None (1.0x)", mult: 1.0 },
+            { name: "Earth Golem (1.25x)", mult: 1.25 },
+            { name: "Freeze Golem (1.25x)", mult: 1.25 },
+            { name: "Lava Golem (1.5x)", mult: 1.5 },
+            { name: "Mushroom Golem (1.5x)", mult: 1.5 },
+            { name: "Crystal Golem (1.8x)", mult: 1.8 },
+            { name: "Agrynoth (1.8x)", mult: 1.8 },
+            { name: "Cyborg (2x)", mult: 2.0 },
+            { name: "Dark Lord (2x)", mult: 2.0 },
+            { name: "Battle Bot (2.5x)", mult: 2.5 },
+            { name: "Mech Golem (2.5x)", mult: 2.5 },
+            { name: "The Great Witch (2.75x)", mult: 2.75 },
+            { name: "Anubis (3x)", mult: 3.0 },
+            { name: "Accession Phoenix (2x)", mult: 2.0 },
+            { name: "Resurgent Phoenix (2.25x)", mult: 2.25 },
+            { name: "String Phoenix (2.75x)", mult: 2.75 },
+            { name: "Red Wyvern (3.25x)", mult: 3.25 },
+            { name: "Green Wyvern (3.25x)", mult: 3.25 },
+            { name: "B&W Phoenix (3.75x)", mult: 3.75 },
+            { name: "Scorpion (3.35x)", mult: 3.35 },
+            { name: "Shark (1.2x)", mult: 1.2 },
+            { name: "Snake (1.4x)", mult: 1.4 },
+            { name: "T-Rex (1.5x)", mult: 1.5 },
+            { name: "Spider (2.75x)", mult: 2.75 },
+            { name: "Magic Snake (2.25x)", mult: 2.25 },
+            { name: "Dragon (1.2x)", mult: 1.2 },
+            { name: "The Glitch (3.25x)", mult: 3.25 },
+            { name: "Magical Lion (5x)", mult: 5.0 },
+            { name: "Hyena (4.5x)", mult: 4.5 },
+            { name: "Cute Monster (2x)", mult: 2.0 },
+            { name: "Ice Dragon (4x)", mult: 4.0 },
+            { name: "The Sea Emperor (3.5x)", mult: 3.5 },
+            { name: "Werewolf (5.25x)", mult: 5.25 },
+            { name: "Voodoo Master (5.5x)", mult: 5.5 },
+            { name: "Unicorn (5.5x)", mult: 5.5 },
+            { name: "Tremendous Goblin (5.5x)", mult: 5.5 },
+            { name: "Magic Cat (5.5x)", mult: 5.5 },
+            { name: "Fire Wolf (5.25x)", mult: 5.25 },
+            { name: "Goblin (2.5x)", mult: 2.5 },
+            { name: "Smartdroid (5.1x)", mult: 5.1 },
+            { name: "Knight (Merchant) (5.25x)", mult: 5.25 },
+            { name: "Knight (Zone 15) (3.75x)", mult: 3.75 },
+            { name: "Golden Ice Dragon (6.5x)", mult: 6.5 },
+            { name: "Golden Crab (6x)", mult: 6.0 },
+            { name: "Golden AI (5.7x)", mult: 5.7 },
+            { name: "Kind Goblin (6.3x)", mult: 6.3 },
+            { name: "Skeleton (6.1x)", mult: 6.1 },
+            { name: "Golden Kind Goblin (7.2x)", mult: 7.2 },
+            { name: "Golden Skeleton (6.9x)", mult: 6.9 },
+            { name: "Clanbound Sovereign (5.9x)", mult: 5.9 },
+            { name: "Golden Clanbound Sovereign (6.2x)", mult: 6.2 }
+        ];
+
+        const SUFFIXES = [
+            { suffix: 'K', exp: 3 }, { suffix: 'M', exp: 6 }, { suffix: 'B', exp: 9 },
+            { suffix: 'T', exp: 12 }, { suffix: 'Qa', exp: 15 }, { suffix: 'Qi', exp: 18 },
+            { suffix: 'Sx', exp: 21 }, { suffix: 'Sp', exp: 24 }, { suffix: 'Oc', exp: 27 },
+            { suffix: 'No', exp: 30 }, { suffix: 'Dc', exp: 33 }, { suffix: 'Ud', exp: 36 },
+            { suffix: 'Dd', exp: 39 }, { suffix: 'Td', exp: 42 }, { suffix: 'Qad', exp: 45 },
+            { suffix: 'Qid', exp: 48 }, { suffix: 'Sxd', exp: 51 }, { suffix: 'Spd', exp: 54 },
+            { suffix: 'Ocd', exp: 57 }, { suffix: 'Nod', exp: 60 }, { suffix: 'Vg', exp: 63 },
+            { suffix: 'UVg', exp: 66 }, { suffix: 'DVg', exp: 69 }, { suffix: 'TVg', exp: 72 },
+            { suffix: 'QaVg', exp: 75 }, { suffix: 'QiVg', exp: 78 }, { suffix: 'SxVg', exp: 81 },
+            { suffix: 'SpVg', exp: 84 }, { suffix: 'OcVg', exp: 87 }, { suffix: 'NoVg', exp: 90 },
+            { suffix: 'Tg', exp: 93 }, { suffix: 'UTg', exp: 96 }, { suffix: 'DTg', exp: 99 },
+            { suffix: 'TTg', exp: 102 }, { suffix: 'QaTg', exp: 105 }, { suffix: 'QiTg', exp: 108 },
+            { suffix: 'SxTg', exp: 111 }, { suffix: 'SpTg', exp: 114 }, { suffix: 'OcTg', exp: 117 },
+            { suffix: 'NoTg', exp: 120 }, { suffix: 'Qag', exp: 123 }, { suffix: 'UQag', exp: 126 },
+            { suffix: 'DQag', exp: 129 }, { suffix: 'TQag', exp: 132 }, { suffix: 'QaQag', exp: 135 },
+            { suffix: 'QiQag', exp: 138 }, { suffix: 'SxQag', exp: 141 }, { suffix: 'SpQag', exp: 144 },
+            { suffix: 'OcQag', exp: 147 }, { suffix: 'NoQag', exp: 150 }, { suffix: 'Qig', exp: 153 },
+            { suffix: 'UQig', exp: 156 }, { suffix: 'DQig', exp: 159 }, { suffix: 'TQig', exp: 162 },
+            { suffix: 'QaQig', exp: 165 }, { suffix: 'QiQig', exp: 168 }, { suffix: 'SxQig', exp: 171 },
+            { suffix: 'SpQig', exp: 174 }, { suffix: 'OcQig', exp: 177 }, { suffix: 'NoQig', exp: 180 },
+            { suffix: 'Sxg', exp: 183 }, { suffix: 'USxg', exp: 186 }, { suffix: 'DSxg', exp: 189 },
+            { suffix: 'TSxg', exp: 192 }, { suffix: 'QaSxg', exp: 195 }, { suffix: 'QiSxg', exp: 198 },
+            { suffix: 'SxSxg', exp: 201 }, { suffix: 'SpSxg', exp: 204 }, { suffix: 'OcSxg', exp: 207 },
+            { suffix: 'NoSxg', exp: 210 }, { suffix: 'Spg', exp: 213 }, { suffix: 'USpg', exp: 216 },
+            { suffix: 'DSpg', exp: 219 }, { suffix: 'TSpg', exp: 222 }, { suffix: 'QaSpg', exp: 225 },
+            { suffix: 'QiSpg', exp: 228 }, { suffix: 'SxSpg', exp: 231 }, { suffix: 'SpSpg', exp: 234 },
+            { suffix: 'OcSpg', exp: 237 }, { suffix: 'NoSpg', exp: 240 }, { suffix: 'Ocg', exp: 243 },
+            { suffix: 'UOcg', exp: 246 }, { suffix: 'DOcg', exp: 249 }, { suffix: 'TOcg', exp: 252 },
+            { suffix: 'QaOcg', exp: 255 }, { suffix: 'QiOcg', exp: 258 }, { suffix: 'SxOcg', exp: 261 },
+            { suffix: 'SpOcg', exp: 264 }, { suffix: 'OcOcg', exp: 267 }, { suffix: 'NoOcg', exp: 270 },
+            { suffix: 'Nog', exp: 273 }, { suffix: 'UNog', exp: 276 }, { suffix: 'DNog', exp: 279 },
+            { suffix: 'TNog', exp: 282 }, { suffix: 'QaNog', exp: 285 }, { suffix: 'QiNog', exp: 288 },
+            { suffix: 'SxNog', exp: 291 }, { suffix: 'SpNog', exp: 294 }, { suffix: 'OcNog', exp: 297 },
+            { suffix: 'NoNog', exp: 300 }, { suffix: 'Ce', exp: 303 }, { suffix: 'UCe', exp: 306 },
+            { suffix: 'DCe', exp: 309 }, { suffix: 'TCe', exp: 312 }, { suffix: 'QaCe', exp: 315 },
+            { suffix: 'QiCe', exp: 318 }, { suffix: 'SxCe', exp: 321 }, { suffix: 'SpCe', exp: 324 },
+            { suffix: 'OcCe', exp: 327 }, { suffix: 'NoCe', exp: 330 }, { suffix: 'DcCe', exp: 333 },
+            { suffix: 'UDcCe', exp: 336 }, { suffix: 'DDcCe', exp: 339 }, { suffix: 'TDcCe', exp: 342 }
+        ];
+
+        let activeStageId = 1;
+
+        // --- TAB SWITCHER ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            if (tabId === 'strengthTab') {
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            } else {
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            }
+        }
+
+        // --- MATH HELPERS FOR BIG NUMBERS ---
+        function normBigNum(mantissa, exp) {
+            if (mantissa === 0 || isNaN(mantissa)) return { mantissa: 0, exp: 0 };
+            while (Math.abs(mantissa) >= 10) {
+                mantissa /= 10;
+                exp += 1;
+            }
+            while (Math.abs(mantissa) < 1 && mantissa !== 0) {
+                mantissa *= 10;
+                exp -= 1;
+            }
+            return { mantissa, exp };
+        }
+
+        function parseBigNum(str) {
+            if (!str) return { mantissa: 0, exp: 0 };
+            str = str.toString().replace(/,/g, '').trim();
+
+            const match = str.match(/^([0-9.]+)\s*([a-zA-Z]+)?$/);
+            if (!match) {
+                const val = parseFloat(str) || 0;
+                return normBigNum(val, 0);
+            }
+
+            let val = parseFloat(match[1]) || 0;
+            const suf = match[2];
+
+            if (!suf) return normBigNum(val, 0);
+
+            const found = SUFFIXES.find(s => s.suffix.toLowerCase() === suf.toLowerCase());
+            let exp = found ? found.exp : 0;
+            return normBigNum(val, exp);
+        }
+
+        function divBigNum(big, scalar) {
+            if (scalar === 0 || big.mantissa === 0) return { mantissa: 0, exp: 0 };
+            return normBigNum(big.mantissa / scalar, big.exp);
+        }
+
+        function subBigNum(a, b) {
+            if (a.exp > b.exp + 15) return a;
+            if (b.exp > a.exp + 15) return { mantissa: -b.mantissa, exp: b.exp };
+            const diff = a.exp - b.exp;
+            const mantissaA = a.mantissa * Math.pow(10, diff);
+            const res = mantissaA - b.mantissa;
+            return normBigNum(res, b.exp);
+        }
+
+        function formatBigNum(big) {
+            if (!big || big.mantissa <= 0) return "0";
+
+            for (let i = SUFFIXES.length - 1; i >= 0; i--) {
+                if (big.exp >= SUFFIXES[i].exp) {
+                    const diff = big.exp - SUFFIXES[i].exp;
+                    const val = big.mantissa * Math.pow(10, diff);
+                    return `${val.toFixed(2)} ${SUFFIXES[i].suffix}`;
+                }
+            }
+            const val = big.mantissa * Math.pow(10, big.exp);
+            return val.toFixed(2);
+        }
+
+        function formatNumberStandard(num) {
+            if (num >= 1e9) return (num / 1e9).toFixed(2) + ' B';
+            if (num >= 1e6) return (num / 1e6).toFixed(2) + ' M';
+            if (num >= 1e3) return (num / 1e3).toFixed(2) + ' K';
+            return num.toLocaleString(undefined, { maximumFractionDigits: 2 });
+        }
+
+        function getRequiredRebirthForStage(stageId) {
+            if (!stageId) return REBIRTHS[0];
+            let req = REBIRTHS[0];
+            for (let i = 1; i < REBIRTHS.length; i++) {
+                if (stageId >= (REBIRTHS[i].stageReq + 1)) {
+                    req = REBIRTHS[i];
+                }
+            }
+            return req;
+        }
+
+        // --- STAGE CALCULATION & UI ---
+        function renderStageGrid() {
+            const grid = document.getElementById('stageGrid');
+            grid.innerHTML = '';
+
+            STAGES.forEach(s => {
+                const card = document.createElement('div');
+                card.className = `stage-card ${s.id === activeStageId ? 'active' : ''}`;
+                card.onclick = () => selectStage(s.id);
+
+                const rebirthObj = REBIRTHS.find(r => (r.stageReq + 1) === s.id);
+                let rebirthTagHtml = '';
+                if (rebirthObj) {
+                    rebirthTagHtml = `
+                        <div class="card-tag rebirth-card-tag">
+                            <span class="card-tag-label" style="color: #ffd700;">🔄 Req Rebirth #${rebirthObj.id}</span>
+                            <span class="card-tag-val" style="color: #ff4d6d;">${rebirthObj.mult}x</span>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="card-num">Stage ${s.id}</div>
+                    <div class="card-title" title="${s.name}">${s.name}</div>
+                    <div class="card-tag">
+                        <span class="card-tag-label">Price</span>
+                        <span class="card-tag-val">${s.price}</span>
+                    </div>
+                    ${rebirthTagHtml}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function populateStageSelect() {
+            const select = document.getElementById('stageSelect');
+            select.innerHTML = '';
+            STAGES.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                const rebirthObj = REBIRTHS.find(r => (r.stageReq + 1) === s.id);
+                const rebirthStr = rebirthObj ? ` [Req Rebirth #${rebirthObj.id}]` : '';
+                opt.textContent = `(${s.price}) Stage ${s.id}: ${s.name}${rebirthStr}`;
+                select.appendChild(opt);
+            });
+            const customOpt = document.createElement('option');
+            customOpt.value = "custom";
+            customOpt.textContent = "Custom Stage Price...";
+            select.appendChild(customOpt);
+        }
+
+        function selectStage(stageId) {
+            activeStageId = stageId;
+            document.getElementById('stageSelect').value = stageId;
+            document.getElementById('customPriceGroup').style.display = 'none';
+            renderStageGrid();
+            calculateStrength();
+        }
+
+        function onStageDropdownChange() {
+            const val = document.getElementById('stageSelect').value;
+            if (val === 'custom') {
+                document.getElementById('customPriceGroup').style.display = 'flex';
+                activeStageId = null;
+            } else {
+                document.getElementById('customPriceGroup').style.display = 'none';
+                activeStageId = parseInt(val);
+            }
+            renderStageGrid();
+            calculateStrength();
+        }
+
+        function calculateStrength() {
+            const gamepass = parseFloat(document.getElementById('gamepass').value) || 1;
+            const vip = parseFloat(document.getElementById('vip').value) || 1;
+            const globalBoost = parseFloat(document.getElementById('global').value) || 1;
+            const aura = parseFloat(document.getElementById('aura').value) || 1;
+            const achievements = parseFloat(document.getElementById('achievements').value) || 1;
+            const coinBoost = parseFloat(document.getElementById('coinBoost').value) || 1;
+            
+            const currentRebirthEl = document.getElementById('currentRebirth');
+            const currentRebirthId = currentRebirthEl ? (parseInt(currentRebirthEl.value) || 0) : 0;
+            const currentRebirthObj = REBIRTHS.find(r => r.id === currentRebirthId) || REBIRTHS[0];
+            const rebirthMult = currentRebirthObj.mult;
+
+            const totalMult = gamepass * vip * globalBoost * aura * achievements * coinBoost * rebirthMult;
+            document.getElementById('totalMultiplier').textContent = `Total Multiplier: ${formatNumberStandard(totalMult)}x`;
+
+            let stagePriceStr = "";
+            const selectVal = document.getElementById('stageSelect').value;
+
+            if (selectVal === 'custom') {
+                stagePriceStr = document.getElementById('stagePrice').value;
+            } else {
+                const selectedStage = STAGES.find(s => s.id === parseInt(selectVal));
+                stagePriceStr = selectedStage ? selectedStage.price : "0";
+            }
+
+            const targetPrice = parseBigNum(stagePriceStr);
+            const currentCoins = parseBigNum(document.getElementById('currentCoins').value);
+            const currentStrength = parseBigNum(document.getElementById('strength').value);
+
+            const totalStrengthForStage = divBigNum(targetPrice, totalMult);
+            const coinsNeeded = subBigNum(targetPrice, currentCoins);
+            const rawAdditionalStrengthNeeded = divBigNum(coinsNeeded, totalMult);
+            const finalStrengthNeeded = subBigNum(rawAdditionalStrengthNeeded, currentStrength);
+
+            document.getElementById('totalStrengthForStage').textContent = formatBigNum(totalStrengthForStage);
+
+            if (coinsNeeded.mantissa <= 0) {
+                document.getElementById('strengthNeeded').textContent = "Coins Available!";
+            } else if (finalStrengthNeeded.mantissa <= 0) {
+                document.getElementById('strengthNeeded').textContent = "Ready to Sell & Buy!";
+            } else {
+                document.getElementById('strengthNeeded').textContent = formatBigNum(finalStrengthNeeded);
+            }
+
+            const rebirthReqRow = document.getElementById('rebirthRequirementRow');
+            const rebirthReqText = document.getElementById('rebirthNeededText');
+            const totalMultBadge = document.getElementById('totalMultiplier');
+
+            if (activeStageId) {
+                const reqRebirth = getRequiredRebirthForStage(activeStageId);
+                if (reqRebirth.id > currentRebirthId) {
+                    rebirthReqRow.style.display = 'block';
+                    rebirthReqText.innerHTML = `<strong>Rebirth #${reqRebirth.id} (${reqRebirth.name})</strong> required after Stage ${reqRebirth.stageReq} to buy Stage ${activeStageId}!<br><span style="color:#ffd700;">Rebirth Cost: ${reqRebirth.cost}</span>`;
+                    totalMultBadge.classList.add('rebirth-warning');
+                } else {
+                    rebirthReqRow.style.display = 'none';
+                    totalMultBadge.classList.remove('rebirth-warning');
+                }
+            } else {
+                rebirthReqRow.style.display = 'none';
+                totalMultBadge.classList.remove('rebirth-warning');
+            }
+        }
+
+        // --- GEM CALCULATOR & PET SLOTS UI ---
+        function renderPetSlots() {
+            const container = document.getElementById('petSlotsContainer');
+            container.innerHTML = '';
+
+            for (let i = 1; i <= 7; i++) {
+                const card = document.createElement('div');
+                card.className = 'pet-card';
+
+                let optionsHtml = PET_PRESETS.map(p => `<option value="${p.mult}">${p.name}</option>`).join('');
+
+                card.innerHTML = `
+                    <div class="pet-slot-num">Pet #${i}</div>
+                    <select id="petSlot_${i}" onchange="calculateGems()" style="padding: 10px 12px; font-size: 0.85rem; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1);">
+                        ${optionsHtml}
+                    </select>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        function calculateGems() {
+            const baseGems = 80.5; // Fixed permanent base value
+            const gemGamepass = parseFloat(document.getElementById('gemGamepass').value) || 1;
+            const gemBoost = parseFloat(document.getElementById('gemBoostSelect').value) || 1;
+            const globalGemBoost = parseFloat(document.getElementById('globalGemBoost').value) || 1;
+
+            const zoneMult = parseFloat(document.getElementById('zoneRangeSelect').value) || 1.0;
+
+            let totalPetsMult = 1.0;
+            for (let i = 1; i <= 7; i++) {
+                const petVal = parseFloat(document.getElementById(`petSlot_${i}`)?.value) || 1.0;
+                totalPetsMult *= petVal;
+            }
+
+            const totalGemMult = gemGamepass * gemBoost * globalGemBoost * zoneMult * totalPetsMult;
+
+            const gemsPerTick = baseGems * totalGemMult;
+            const gemsPerMin = gemsPerTick * 12;
+            const gemsPerHour = gemsPerMin * 60;
+
+            document.getElementById('gemsPerTick').textContent = formatNumberStandard(gemsPerTick);
+            document.getElementById('gemsPerMin').textContent = formatNumberStandard(gemsPerMin);
+            document.getElementById('gemsPerHour').textContent = formatNumberStandard(gemsPerHour);
+
+            document.getElementById('totalGemMultiplier').textContent = `Total Gem Multiplier: ${totalGemMult.toFixed(2)}x`;
+        }
+
+        window.onload = () => {
+            // Setup Stage Calculator
+            populateStageSelect();
+            renderStageGrid();
+            calculateStrength();
+
+            // Setup Gem Calculator
+            renderPetSlots();
+            calculateGems();
+
+            // Start random Gnome chat timer
+            scheduleRandomGnomeChat();
+            setTimeout(triggerGnomeChat, 1500);
+        };
+    </script>
+</body>
+</html>
